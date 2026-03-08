@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMIÈRE — Beauty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream: #faf7f2; --warm-white: #fff9f4; --rose: #c4856a;
+      --charcoal: #2a2220; --muted: #8a7b74; --border: #ede5dd; --green: #4a7c6f;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--charcoal); min-height: 100vh; }
+
+    /* PAGE SYSTEM */
+    .page { display: none; min-height: 100vh; flex-direction: column; }
+    .page.active { display: flex; flex-direction: column; }
+
+    /* HEADER */
+    header {
+      background: var(--warm-white); border-bottom: 1px solid var(--border);
+      padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+      height: 72px; flex-shrink: 0;
+    }
+    .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 300;
+      letter-spacing: 0.25em; color: var(--charcoal); cursor: pointer; user-select: none; }
+    .logo span { color: var(--rose); font-style: italic; }
+
+    /* STEPS */
+    .breadcrumb { display: flex; justify-content: center; align-items: center; padding: 2.5rem 1rem 0; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 0.7rem; font-weight: 500;
+      border: 1.5px solid var(--border); background: var(--warm-white); color: var(--muted);
+    }
+    .step.active .step-num { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .step.done .step-num { background: var(--charcoal); border-color: var(--charcoal); color: #fff; }
+    .step.complete .step-num { background: var(--green); border-color: var(--green); color: #fff; }
+    .step-label { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .step.active .step-label { color: var(--rose); font-weight: 500; }
+    .step.done .step-label, .step.complete .step-label { color: var(--charcoal); }
+    .step-line { width: 60px; height: 1px; background: var(--border); margin: 0 0.5rem 1.3rem; }
+    @media (min-width: 400px) { .step-line { width: 80px; } }
+
+    /* ═══ PAGE 1 ═══ */
+    .hero {
+      text-align: center; padding: 70px 1rem 50px;
+      background: linear-gradient(160deg, var(--warm-white) 0%, var(--cream) 60%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-eyebrow { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--rose); margin-bottom: 1rem; }
+    .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 300; line-height: 1.2; margin-bottom: 0.8rem; }
+    .hero h1 em { font-style: italic; color: var(--rose); }
+    .hero p { font-size: 0.85rem; font-weight: 300; color: var(--muted); line-height: 1.8; }
+
+    .section-header { text-align: center; padding: 50px 1rem 30px; }
+    .section-header .label { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--rose); margin-bottom: 0.4rem; }
+    .section-header h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 300; }
+
+    .products-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.8rem; max-width: 1050px; margin: 0 auto; padding: 0 1.5rem 70px;
+    }
+    .card {
+      background: var(--warm-white); border: 1px solid var(--border); border-radius: 2px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(139,79,56,.12); }
+    .card-image { position: relative; overflow: hidden; aspect-ratio: 4/3; background: #f5f0ea; }
+    .card-image svg { width: 100%; height: 100%; display: block; transition: transform 0.5s ease; }
+    .card:hover .card-image svg { transform: scale(1.04); }
+    .card-badge {
+      position: absolute; top: 1rem; left: 1rem; background: var(--rose); color: #fff;
+      font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.3rem 0.7rem; border-radius: 1px;
+    }
+    .card-body { padding: 1.4rem 1.4rem 0.8rem; flex: 1; }
+    .card-id { font-size: 0.62rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .card-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; margin-bottom: 0.4rem; }
+    .card-desc { font-size: 0.78rem; font-weight: 300; color: var(--muted); line-height: 1.7; }
+    .card-footer {
+      padding: 0.9rem 1.4rem 1.4rem; display: flex; align-items: center;
+      justify-content: space-between; border-top: 1px solid var(--border);
+    }
+    .price { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 600; }
+    .price span { font-family: 'Jost', sans-serif; font-size: 0.72rem; font-weight: 300; color: var(--muted); }
+    .btn-cart {
+      background: var(--charcoal); color: var(--cream); border: none;
+      padding: 0.6rem 1.2rem; font-family: 'Jost', sans-serif; font-size: 0.68rem;
+      font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+      cursor: pointer; border-radius: 1px; transition: background 0.2s, transform 0.1s;
+    }
+    .btn-cart:hover { background: var(--rose); }
+    .btn-cart:active { transform: scale(0.97); }
+
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--charcoal); color: var(--cream); padding: 0.8rem 1.6rem;
+      border-radius: 2px; font-size: 0.78rem; z-index: 9999; transition: transform 0.35s ease; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ═══ PAGE 2/3/4 shared ═══ */
+    .page-main { max-width: 680px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; flex: 1; width: 100%; }
+    .page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 300; margin-bottom: 0.3rem; }
+    .page-sub { font-size: 0.8rem; font-weight: 300; color: var(--muted); margin-bottom: 2rem; }
+
+    .cart-item {
+      background: var(--warm-white); border: 1px solid var(--border); border-radius: 2px;
+      display: flex; gap: 1.2rem; padding: 1.3rem; margin-bottom: 1.2rem; align-items: center;
+    }
+    .cart-item svg { width: 80px; height: 80px; min-width: 80px; border-radius: 1px; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-id { font-size: 0.62rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.25rem; }
+    .item-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; margin-bottom: 0.3rem; }
+    .item-qty { font-size: 0.75rem; color: var(--muted); font-weight: 300; }
+    .item-price { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
+
+    .summary-box { background: var(--warm-white); border: 1px solid var(--border); border-radius: 2px; padding: 1.4rem; margin-bottom: 1.2rem; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.6rem; }
+    .summary-row.total { padding-top: 0.8rem; border-top: 1px solid var(--border); margin-bottom: 0; color: var(--charcoal); font-weight: 500; }
+    .summary-row.total .val { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; }
+
+    .btn-primary {
+      display: block; width: 100%; background: var(--charcoal); color: var(--cream); border: none;
+      padding: 1rem; font-family: 'Jost', sans-serif; font-size: 0.76rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; border-radius: 1px;
+      text-align: center; transition: background 0.25s; margin-bottom: 0.75rem;
+    }
+    .btn-primary:hover { background: var(--rose); }
+    .btn-secondary {
+      display: block; width: 100%; background: transparent; color: var(--muted);
+      border: 1px solid var(--border); padding: 0.85rem; font-family: 'Jost', sans-serif;
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer;
+      border-radius: 1px; text-align: center; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--charcoal); color: var(--charcoal); }
+
+    /* ═══ PAGE 3 CHECKOUT ═══ */
+    .checkout-wrap { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; width: 100%; flex: 1; }
+    .checkout-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 620px) { .checkout-grid { grid-template-columns: 1fr 300px; } }
+
+    .form-section { background: var(--warm-white); border: 1px solid var(--border); border-radius: 2px; padding: 1.4rem; margin-bottom: 1rem; }
+    .form-section h2 { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 400; margin-bottom: 1.1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    input { background: var(--cream); border: 1px solid var(--border); border-radius: 1px; padding: 0.6rem 0.75rem; font-family: 'Jost', sans-serif; font-size: 0.83rem; color: var(--charcoal); outline: none; transition: border-color 0.2s; }
+    input:focus { border-color: var(--rose); }
+    input::placeholder { color: #ccc; }
+    .demo-note { background: #fff8f0; border: 1px dashed #e8c5b0; border-radius: 2px; padding: 0.65rem 0.9rem; font-size: 0.7rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+
+    .summary-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 2px; padding: 1.4rem; }
+    @media (min-width: 620px) { .summary-card { position: sticky; top: 90px; } }
+    .summary-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 400; margin-bottom: 1.1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+    .summary-item { display: flex; gap: 0.9rem; align-items: center; margin-bottom: 1rem; }
+    .summary-item svg { width: 58px; height: 58px; min-width: 58px; border-radius: 1px; }
+    .summary-item-info .name { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; }
+    .summary-item-info .id { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+    .s-rows { border-top: 1px solid var(--border); padding-top: 0.9rem; }
+    .s-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.45rem; }
+    .s-row.total { padding-top: 0.6rem; border-top: 1px solid var(--border); color: var(--charcoal); font-weight: 500; margin-bottom: 0; }
+    .s-row.total .val { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; }
+
+    /* ═══ PAGE 4 THANKS ═══ */
+    .thanks-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1.5rem 5rem; }
+    .check-circle { width: 78px; height: 78px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; margin-bottom: 1.8rem; }
+    .check-circle svg { width: 36px; height: 36px; stroke: #fff; stroke-width: 2.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .thanks-content { text-align: center; max-width: 460px; }
+    .eyebrow { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--green); margin-bottom: 0.7rem; }
+    .thanks-content h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 300; margin-bottom: 0.7rem; line-height: 1.2; }
+    .thanks-content h1 em { font-style: italic; color: var(--rose); }
+    .thanks-content .sub { font-size: 0.82rem; font-weight: 300; color: var(--muted); line-height: 1.8; margin-bottom: 2.2rem; }
+    .order-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 2px; padding: 1.4rem; text-align: left; width: 100%; max-width: 400px; margin-bottom: 1.8rem; }
+    .order-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.9rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+    .order-item { display: flex; gap: 0.9rem; align-items: center; margin-bottom: 0.9rem; }
+    .order-item svg { width: 60px; height: 60px; min-width: 60px; border-radius: 1px; }
+    .order-item-info .name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; margin-bottom: 0.15rem; }
+    .order-item-info .id { font-size: 0.6rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+    .order-total { display: flex; justify-content: space-between; padding-top: 0.7rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
+    .order-total .val { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--charcoal); }
+    .pixel-box { background: #f0f7f5; border: 1px solid #c5ddd8; border-radius: 2px; padding: 0.9rem 1.1rem; width: 100%; max-width: 400px; margin-bottom: 1.8rem; font-size: 0.7rem; color: var(--green); line-height: 1.7; }
+    .pixel-box strong { display: block; margin-bottom: 0.2rem; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .btn-inline { display: inline-block; background: var(--charcoal); color: var(--cream); border: none; padding: 0.9rem 2.2rem; font-family: 'Jost', sans-serif; font-size: 0.73rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; border-radius: 1px; transition: background 0.25s; }
+    .btn-inline:hover { background: var(--rose); }
+
+    footer { border-top: 1px solid var(--border); text-align: center; padding: 1.8rem; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--muted); flex-shrink: 0; }
+
+    @media (max-width: 560px) {
+      .products-grid { grid-template-columns: 1fr; padding: 0 1rem 50px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: 商品一覧
+═══════════════════════════════════════════ -->
+<div class="page active" id="page-products">
+  <header>
+    <div class="logo" onclick="goTo('products')">LUMIÈRE<span>.</span></div>
+  </header>
+
+  <section class="hero">
+    <p class="hero-eyebrow">New Arrivals 2025</p>
+    <h1>Your skin.<br /><em>Reimagined.</em></h1>
+    <p>科学と自然の調和から生まれた、あなただけのスキンケア。</p>
+  </section>
+
+  <div class="section-header">
+    <p class="label">Featured Products</p>
+    <h2>厳選スキンケア</h2>
+  </div>
+
+  <div class="products-grid">
+
+    <!-- Product 1: Vitamin C Serum -->
+    <div class="card">
+      <div class="card-image">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bg1" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#fff8e1"/><stop offset="100%" stop-color="#ffecb3"/></radialGradient>
+            <radialGradient id="glow1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffca28" stop-opacity="0.35"/><stop offset="100%" stop-color="#ffca28" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg1)"/>
+          <circle cx="200" cy="130" r="100" fill="url(#glow1)"/>
+          <!-- bottle body -->
+          <rect x="166" y="78" width="68" height="138" rx="14" fill="#fffde7" stroke="#f9a825" stroke-width="2"/>
+          <!-- bottle neck -->
+          <rect x="181" y="58" width="38" height="28" rx="5" fill="#fffde7" stroke="#f9a825" stroke-width="1.5"/>
+          <!-- cap -->
+          <rect x="176" y="43" width="48" height="19" rx="6" fill="#f9a825"/>
+          <rect x="180" y="43" width="40" height="9" rx="4" fill="#ffca28"/>
+          <!-- label bg -->
+          <rect x="174" y="104" width="52" height="88" rx="5" fill="#fffde7" stroke="#ffe082" stroke-width="1"/>
+          <!-- label content -->
+          <circle cx="200" cy="125" r="14" fill="#fff9c4" stroke="#ffe082" stroke-width="1"/>
+          <text x="200" y="129" text-anchor="middle" font-family="serif" font-size="12" fill="#e65100" font-style="italic">C</text>
+          <text x="200" y="148" text-anchor="middle" font-family="serif" font-size="7.5" fill="#e65100" font-style="italic">Vitamin C</text>
+          <text x="200" y="160" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#bf360c" letter-spacing="1">BRIGHTENING</text>
+          <text x="200" y="172" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#bf360c" letter-spacing="1">SERUM</text>
+          <!-- shine -->
+          <ellipse cx="176" cy="98" rx="4" ry="12" fill="white" opacity="0.55" transform="rotate(-15 176 98)"/>
+          <!-- decorative drops -->
+          <ellipse cx="138" cy="195" rx="9" ry="13" fill="#ffee58" opacity="0.55"/>
+          <ellipse cx="262" cy="178" rx="7" ry="10" fill="#ffca28" opacity="0.5"/>
+          <ellipse cx="126" cy="155" rx="5" ry="7" fill="#fff59d" opacity="0.7"/>
+          <ellipse cx="270" cy="215" rx="6" ry="8" fill="#ffe082" opacity="0.5"/>
+          <!-- sparkles -->
+          <text x="264" y="105" font-size="16" fill="#f9a825" opacity="0.85">✦</text>
+          <text x="122" y="132" font-size="11" fill="#ffd54f" opacity="0.7">✦</text>
+          <text x="278" y="148" font-size="9" fill="#ffca28" opacity="0.6">✦</text>
+          <text x="200" y="252" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#bf360c" opacity="0.55" letter-spacing="3">VITAMIN C SERUM</text>
+        </svg>
+        <span class="card-badge">Bestseller</span>
+      </div>
+      <div class="card-body">
+        <p class="card-id">serum001</p>
+        <h3 class="card-name">Vitamin C Serum</h3>
+        <p class="card-desc">高濃度ビタミンCが透明感を引き出し、シミ・くすみにアプローチ。朝のルーティンに。</p>
+      </div>
+      <div class="card-footer">
+        <p class="price">¥4,200<span>（税込）</span></p>
+        <button class="btn-cart" data-id="serum001" data-name="Vitamin C Serum" data-price="4200">カートに追加</button>
+      </div>
+    </div>
+
+    <!-- Product 2: Retinol Night Cream -->
+    <div class="card">
+      <div class="card-image">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bg2" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#ede7f6"/><stop offset="100%" stop-color="#d1c4e9"/></radialGradient>
+            <radialGradient id="glow2" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="#9575cd" stop-opacity="0.3"/><stop offset="100%" stop-color="#9575cd" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg2)"/>
+          <circle cx="200" cy="145" r="95" fill="url(#glow2)"/>
+          <!-- jar shadow -->
+          <ellipse cx="200" cy="200" rx="72" ry="14" fill="#9575cd" opacity="0.25"/>
+          <!-- jar body -->
+          <rect x="128" y="120" width="144" height="78" rx="10" fill="#ede7f6" stroke="#7e57c2" stroke-width="1.8"/>
+          <!-- jar lid top face -->
+          <ellipse cx="200" cy="120" rx="72" ry="15" fill="#7e57c2"/>
+          <ellipse cx="200" cy="117" rx="62" ry="11" fill="#9575cd"/>
+          <ellipse cx="200" cy="115" rx="48" ry="7" fill="#b39ddb" opacity="0.6"/>
+          <!-- label -->
+          <rect x="143" y="130" width="114" height="58" rx="4" fill="white" opacity="0.55"/>
+          <text x="200" y="152" text-anchor="middle" font-family="serif" font-size="10.5" fill="#4527a0" font-style="italic">Retinol</text>
+          <text x="200" y="167" text-anchor="middle" font-family="serif" font-size="8" fill="#311b92">Night Cream</text>
+          <text x="200" y="180" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#5e35b1" letter-spacing="1">ANTI-AGING</text>
+          <!-- lid shine -->
+          <ellipse cx="162" cy="116" rx="7" ry="3" fill="white" opacity="0.5" transform="rotate(-20 162 116)"/>
+          <!-- moon & stars -->
+          <text x="136" y="92" font-size="26" fill="#7e57c2" opacity="0.75">☽</text>
+          <text x="248" y="78" font-size="14" fill="#ce93d8" opacity="0.9">★</text>
+          <text x="274" y="102" font-size="9" fill="#e1bee7">★</text>
+          <text x="118" y="110" font-size="10" fill="#b39ddb" opacity="0.75">★</text>
+          <text x="260" y="60" font-size="7" fill="#ce93d8" opacity="0.7">★</text>
+          <text x="200" y="252" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#4527a0" opacity="0.5" letter-spacing="3">NIGHT CREAM</text>
+        </svg>
+        <span class="card-badge">New</span>
+      </div>
+      <div class="card-body">
+        <p class="card-id">cream002</p>
+        <h3 class="card-name">Retinol Night Cream</h3>
+        <p class="card-desc">純粋レチノール配合のナイトクリーム。眠る間に肌のターンオーバーをサポート。</p>
+      </div>
+      <div class="card-footer">
+        <p class="price">¥5,800<span>（税込）</span></p>
+        <button class="btn-cart" data-id="cream002" data-name="Retinol Night Cream" data-price="5800">カートに追加</button>
+      </div>
+    </div>
+
+    <!-- Product 3: Hyaluronic Lotion -->
+    <div class="card">
+      <div class="card-image">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bg3" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#e0f7fa"/><stop offset="100%" stop-color="#b2ebf2"/></radialGradient>
+            <radialGradient id="glow3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#26c6da" stop-opacity="0.3"/><stop offset="100%" stop-color="#26c6da" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg3)"/>
+          <circle cx="200" cy="130" r="95" fill="url(#glow3)"/>
+          <!-- bottle body -->
+          <rect x="168" y="72" width="64" height="150" rx="16" fill="#e0f7fa" stroke="#00acc1" stroke-width="2"/>
+          <!-- pump neck -->
+          <rect x="192" y="44" width="16" height="36" rx="5" fill="#00acc1"/>
+          <!-- pump head -->
+          <rect x="182" y="38" width="36" height="10" rx="4" fill="#00bcd4"/>
+          <rect x="185" y="34" width="30" height="9" rx="4" fill="#00acc1"/>
+          <!-- label -->
+          <rect x="176" y="103" width="48" height="94" rx="5" fill="white" opacity="0.6"/>
+          <!-- HA symbol -->
+          <circle cx="200" cy="124" r="15" fill="#e0f7fa" stroke="#00acc1" stroke-width="1"/>
+          <text x="200" y="129" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#006064" font-weight="bold">HA</text>
+          <text x="200" y="149" text-anchor="middle" font-family="serif" font-size="7.5" fill="#006064" font-style="italic">Hyaluronic</text>
+          <text x="200" y="161" text-anchor="middle" font-family="serif" font-size="7.5" fill="#004d40">Acid Lotion</text>
+          <text x="200" y="174" text-anchor="middle" font-family="sans-serif" font-size="5.5" fill="#00838f" letter-spacing="1">DEEP MOISTURE</text>
+          <!-- shine -->
+          <ellipse cx="179" cy="92" rx="4" ry="11" fill="white" opacity="0.55" transform="rotate(-12 179 92)"/>
+          <!-- water drops -->
+          <ellipse cx="140" cy="155" rx="11" ry="15" fill="#4dd0e1" opacity="0.45"/>
+          <ellipse cx="262" cy="138" rx="8" ry="11" fill="#80deea" opacity="0.5"/>
+          <ellipse cx="134" cy="205" rx="7" ry="9" fill="#b2ebf2" opacity="0.65"/>
+          <ellipse cx="268" cy="195" rx="6" ry="8" fill="#4dd0e1" opacity="0.4"/>
+          <ellipse cx="276" cy="162" rx="4" ry="6" fill="#e0f7fa" opacity="0.8"/>
+          <ellipse cx="155" cy="230" rx="5" ry="6" fill="#80deea" opacity="0.5"/>
+          <text x="200" y="252" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#006064" opacity="0.5" letter-spacing="3">HYALURONIC LOTION</text>
+        </svg>
+        <span class="card-badge">Popular</span>
+      </div>
+      <div class="card-body">
+        <p class="card-id">lotion003</p>
+        <h3 class="card-name">Hyaluronic Lotion</h3>
+        <p class="card-desc">3種のヒアルロン酸で角層深くまで水分を届ける。敏感肌にも使えるやさしい処方。</p>
+      </div>
+      <div class="card-footer">
+        <p class="price">¥3,600<span>（税込）</span></p>
+        <button class="btn-cart" data-id="lotion003" data-name="Hyaluronic Lotion" data-price="3600">カートに追加</button>
+      </div>
+    </div>
+
+  </div>
+  <footer>&copy; 2025 LUMIÈRE Beauty — Demo LP for TikTok Pixel Verification</footer>
+  <div class="toast" id="toast">カートに追加しました ✓</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: カート確認
+═══════════════════════════════════════════ -->
+<div class="page" id="page-cart">
+  <header><div class="logo" onclick="goTo('products')">LUMIÈRE<span>.</span></div></header>
+  <div class="breadcrumb">
+    <div class="step done"><div class="step-num">✓</div><span class="step-label">商品</span></div>
+    <div class="step-line"></div>
+    <div class="step active"><div class="step-num">2</div><span class="step-label">カート</span></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-num">3</div><span class="step-label">購入手続き</span></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-num">4</div><span class="step-label">完了</span></div>
+  </div>
+  <div class="page-main">
+    <h1 class="page-title">Shopping Cart</h1>
+    <p class="page-sub">カートの内容をご確認ください</p>
+    <div id="cart-content"></div>
+  </div>
+  <footer>&copy; 2025 LUMIÈRE Beauty — Demo LP for TikTok Pixel Verification</footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 3: 購入手続き
+═══════════════════════════════════════════ -->
+<div class="page" id="page-checkout">
+  <header><div class="logo" onclick="goTo('products')">LUMIÈRE<span>.</span></div></header>
+  <div class="breadcrumb">
+    <div class="step done"><div class="step-num">✓</div><span class="step-label">商品</span></div>
+    <div class="step-line"></div>
+    <div class="step done"><div class="step-num">✓</div><span class="step-label">カート</span></div>
+    <div class="step-line"></div>
+    <div class="step active"><div class="step-num">3</div><span class="step-label">購入手続き</span></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-num">4</div><span class="step-label">完了</span></div>
+  </div>
+  <div class="checkout-wrap">
+    <h1 class="page-title">Checkout</h1>
+    <p class="page-sub" style="margin-bottom:1rem">お届け先・お支払い情報を入力してください</p>
+    <p class="demo-note">📋 これはデモLPです。実際の購入・請求は発生しません。</p>
+    <div class="checkout-grid">
+      <div>
+        <div class="form-section">
+          <h2>お届け先情報</h2>
+          <div class="form-row">
+            <div class="form-group"><label>姓</label><input type="text" placeholder="山田"/></div>
+            <div class="form-group"><label>名</label><input type="text" placeholder="花子"/></div>
+          </div>
+          <div class="form-row"><div class="form-group full"><label>郵便番号</label><input type="text" placeholder="000-0000"/></div></div>
+          <div class="form-row"><div class="form-group full"><label>住所</label><input type="text" placeholder="東京都渋谷区..."/></div></div>
+          <div class="form-row"><div class="form-group full"><label>メールアドレス</label><input type="email" placeholder="example@email.com"/></div></div>
+          <div class="form-row"><div class="form-group full"><label>電話番号</label><input type="tel" placeholder="090-0000-0000"/></div></div>
+        </div>
+        <div class="form-section">
+          <h2>お支払い情報</h2>
+          <div class="form-row"><div class="form-group full"><label>カード番号</label><input type="text" placeholder="4242 4242 4242 4242" maxlength="19"/></div></div>
+          <div class="form-row">
+            <div class="form-group"><label>有効期限</label><input type="text" placeholder="MM / YY" maxlength="7"/></div>
+            <div class="form-group"><label>セキュリティコード</label><input type="text" placeholder="CVV" maxlength="4"/></div>
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="goTo('cart')">← カートに戻る</button>
+      </div>
+      <div>
+        <div class="summary-card">
+          <h2>ご注文内容</h2>
+          <div id="checkout-summary-item"></div>
+          <div class="s-rows" id="checkout-summary-rows"></div>
+          <button class="btn-primary" style="margin-top:1rem" onclick="confirmOrder()">注文を確定する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>&copy; 2025 LUMIÈRE Beauty — Demo LP for TikTok Pixel Verification</footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 4: 購入完了
+═══════════════════════════════════════════ -->
+<div class="page" id="page-thanks">
+  <header><div class="logo" onclick="goTo('products')">LUMIÈRE<span>.</span></div></header>
+  <div class="breadcrumb">
+    <div class="step done"><div class="step-num">✓</div><span class="step-label">商品</span></div>
+    <div class="step-line"></div>
+    <div class="step done"><div class="step-num">✓</div><span class="step-label">カート</span></div>
+    <div class="step-line"></div>
+    <div class="step done"><div class="step-num">✓</div><span class="step-label">購入手続き</span></div>
+    <div class="step-line"></div>
+    <div class="step complete"><div class="step-num">✓</div><span class="step-label">完了</span></div>
+  </div>
+  <div class="thanks-main">
+    <div class="check-circle">
+      <svg viewBox="0 0 36 36"><polyline points="7,19 15,27 29,11"/></svg>
+    </div>
+    <div class="thanks-content">
+      <p class="eyebrow">Order Confirmed</p>
+      <h1>ご購入<em>ありがとう</em><br/>ございます。</h1>
+      <p class="sub">ご注文を受け付けました。<br/>確認メールをご登録のアドレスにお送りします。<br/>商品は3〜5営業日以内にお届けします。</p>
+    </div>
+    <div class="order-card" id="thanks-order-card"></div>
+    <div class="pixel-box">
+      <strong>🎯 TikTok Pixel — Purchase イベント発火ポイント</strong>
+      このページ表示時に <code>ttq.track('Purchase', { ... })</code> が発火します。
+    </div>
+    <button class="btn-inline" onclick="goTo('products')">トップに戻る</button>
+  </div>
+  <footer>&copy; 2025 LUMIÈRE Beauty — Demo LP for TikTok Pixel Verification</footer>
+</div>
+
+
+<script>
+// ─── SVG THUMBNAILS (小サイズ・カート/checkout/thanks用) ──────────────────────
+const SVG_THUMBS = {
+  serum001: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="display:block">
+    <rect width="100" height="100" fill="#fff8e1"/>
+    <circle cx="50" cy="45" r="30" fill="#fffde7" stroke="#f9a825" stroke-width="1.5"/>
+    <circle cx="50" cy="40" r="16" fill="#fff9c4" stroke="#ffe082" stroke-width="1"/>
+    <text x="50" y="44" text-anchor="middle" font-family="serif" font-size="13" fill="#e65100" font-style="italic">C</text>
+    <rect x="40" y="68" width="20" height="6" rx="2" fill="#f9a825"/>
+    <rect x="43" y="59" width="14" height="12" rx="3" fill="#fffde7" stroke="#f9a825" stroke-width="1"/>
+    <ellipse cx="35" cy="75" rx="5" ry="7" fill="#ffee58" opacity="0.5"/>
+    <ellipse cx="66" cy="70" rx="4" ry="5" fill="#ffca28" opacity="0.45"/>
+  </svg>`,
+  cream002: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="display:block">
+    <rect width="100" height="100" fill="#ede7f6"/>
+    <ellipse cx="50" cy="72" rx="30" ry="7" fill="#9575cd" opacity="0.3"/>
+    <rect x="20" y="44" width="60" height="34" rx="6" fill="#ede7f6" stroke="#7e57c2" stroke-width="1.5"/>
+    <ellipse cx="50" cy="44" rx="30" ry="8" fill="#7e57c2"/>
+    <ellipse cx="50" cy="42" rx="24" ry="6" fill="#9575cd"/>
+    <text x="50" y="62" text-anchor="middle" font-family="serif" font-size="8" fill="#4527a0" font-style="italic">Retinol</text>
+    <text x="50" y="72" text-anchor="middle" font-family="serif" font-size="6" fill="#311b92">Night Cream</text>
+    <text x="28" y="34" font-size="13" fill="#7e57c2" opacity="0.8">☽</text>
+    <text x="66" y="26" font-size="8" fill="#ce93d8">★</text>
+  </svg>`,
+  lotion003: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="display:block">
+    <rect width="100" height="100" fill="#e0f7fa"/>
+    <rect x="36" y="22" width="28" height="62" rx="8" fill="#e0f7fa" stroke="#00acc1" stroke-width="1.5"/>
+    <rect x="45" y="10" width="10" height="16" rx="3" fill="#00acc1"/>
+    <rect x="40" y="8" width="20" height="6" rx="3" fill="#00bcd4"/>
+    <circle cx="50" cy="45" r="11" fill="white" opacity="0.55"/>
+    <text x="50" y="49" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#006064" font-weight="bold">HA</text>
+    <text x="50" y="65" text-anchor="middle" font-family="serif" font-size="5.5" fill="#004d40">Lotion</text>
+    <ellipse cx="28" cy="55" rx="5" ry="7" fill="#4dd0e1" opacity="0.4"/>
+    <ellipse cx="73" cy="48" rx="4" ry="6" fill="#80deea" opacity="0.4"/>
+  </svg>`
+};
+
+// ─── PAGE ROUTER ─────────────────────────────────────────────────────────────
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  window.scrollTo(0, 0);
+  if (page === 'cart')     renderCart();
+  if (page === 'checkout') renderCheckout();
+  if (page === 'thanks')   renderThanks();
+}
+
+// ─── PAGE 1: ADD TO CART ─────────────────────────────────────────────────────
+// TikTok Pixel — ViewContent (商品一覧)
+// ttq.track('ViewContent');
+
+document.querySelectorAll('.btn-cart').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const product = {
+      content_id:   btn.dataset.id,
+      product_name: btn.dataset.name,
+      price:        parseInt(btn.dataset.price, 10)
+    };
+    localStorage.setItem('lumiere_cart', JSON.stringify(product));
+
+    // TikTok Pixel — AddToCart
+    // ttq.track('AddToCart', {
+    //   content_id:   product.content_id,
+    //   content_name: product.product_name,
+    //   price:        product.price,
+    //   currency:     'JPY'
+    // });
+
+    const toast = document.getElementById('toast');
+    toast.textContent = product.product_name + ' をカートに追加しました ✓';
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+      goTo('cart');
+    }, 700);
+  });
+});
+
+// ─── PAGE 2: RENDER CART ─────────────────────────────────────────────────────
+function renderCart() {
+  // TikTok Pixel — ViewContent (カートページ)
+  // ttq.track('ViewContent', { page: 'cart' });
+
+  const raw = localStorage.getItem('lumiere_cart');
+  const el = document.getElementById('cart-content');
+  if (!raw) {
+    el.innerHTML = `<div style="text-align:center;padding:3rem 1rem;color:var(--muted)">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;margin-bottom:.5rem">カートは空です</p>
+      <p style="font-size:.8rem;margin-bottom:1.5rem">商品を選んでカートに追加してください。</p>
+      <button class="btn-primary" style="max-width:220px;margin:0 auto" onclick="goTo('products')">商品一覧へ</button>
+    </div>`;
+    return;
+  }
+  const item = JSON.parse(raw);
+  el.innerHTML = `
+    <div class="cart-item">
+      ${SVG_THUMBS[item.content_id] || ''}
+      <div class="item-info">
+        <p class="item-id">${item.content_id}</p>
+        <p class="item-name">${item.product_name}</p>
+        <p class="item-qty">数量：1</p>
+      </div>
+      <p class="item-price">¥${item.price.toLocaleString()}</p>
+    </div>
+    <div class="summary-box">
+      <div class="summary-row"><span>小計</span><span>¥${item.price.toLocaleString()}</span></div>
+      <div class="summary-row"><span>送料</span><span>無料</span></div>
+      <div class="summary-row total"><span>合計（税込）</span><span class="val">¥${item.price.toLocaleString()}</span></div>
+    </div>
+    <button class="btn-primary" onclick="goTo('checkout')">購入手続きへ</button>
+    <button class="btn-secondary" onclick="goTo('products')">← 商品一覧に戻る</button>`;
+
+  // TikTok Pixel — InitiateCheckout
+  // ttq.track('InitiateCheckout', {
+  //   content_id: item.content_id, content_name: item.product_name,
+  //   value: item.price, currency: 'JPY'
+  // });
+}
+
+// ─── PAGE 3: RENDER CHECKOUT ─────────────────────────────────────────────────
+function renderCheckout() {
+  // TikTok Pixel — InitiateCheckout (購入手続きページ)
+  // ttq.track('InitiateCheckout', { ... });
+
+  const raw = localStorage.getItem('lumiere_cart');
+  if (!raw) return;
+  const item = JSON.parse(raw);
+  document.getElementById('checkout-summary-item').innerHTML = `
+    <div class="summary-item">
+      ${SVG_THUMBS[item.content_id] || ''}
+      <div class="summary-item-info">
+        <p class="id">${item.content_id}</p>
+        <p class="name">${item.product_name}</p>
+      </div>
+    </div>`;
+  document.getElementById('checkout-summary-rows').innerHTML = `
+    <div class="s-row"><span>小計</span><span>¥${item.price.toLocaleString()}</span></div>
+    <div class="s-row"><span>送料</span><span>無料</span></div>
+    <div class="s-row total"><span>合計（税込）</span><span class="val">¥${item.price.toLocaleString()}</span></div>`;
+}
+
+function confirmOrder() {
+  // TikTok Pixel — AddPaymentInfo
+  // ttq.track('AddPaymentInfo', { ... });
+  goTo('thanks');
+}
+
+// ─── PAGE 4: RENDER THANKS ───────────────────────────────────────────────────
+function renderThanks() {
+  const raw = localStorage.getItem('lumiere_cart');
+  const el = document.getElementById('thanks-order-card');
+  if (!raw) { el.style.display = 'none'; return; }
+  const item = JSON.parse(raw);
+  el.innerHTML = `
+    <h2>ご注文内容</h2>
+    <div class="order-item">
+      ${SVG_THUMBS[item.content_id] || ''}
+      <div class="order-item-info">
+        <p class="id">${item.content_id}</p>
+        <p class="name">${item.product_name}</p>
+      </div>
+    </div>
+    <div class="order-total">
+      <span>お支払い合計</span>
+      <span class="val">¥${item.price.toLocaleString()}</span>
+    </div>`;
+
+  // TikTok Pixel — Purchase (購入完了)
+  // ttq.track('Purchase', {
+  //   content_id: item.content_id, content_name: item.product_name,
+  //   value: item.price, currency: 'JPY', quantity: 1
+  // });
+
+  localStorage.removeItem('lumiere_cart');
+}
+</script>
+</body>
+</html>
